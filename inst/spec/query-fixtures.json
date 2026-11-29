@@ -1,0 +1,2226 @@
+{
+  "version": 1,
+  "fold": [
+    {
+      "input": "AZÄé😀",
+      "expected": "azÄé😀"
+    },
+    {
+      "input": "[A].*",
+      "expected": "[a].*"
+    }
+  ],
+  "cases": [
+    {
+      "name": "numeric-special",
+      "columns": [
+        {
+          "name": "n",
+          "type": "number",
+          "values": [
+            null,
+            null,
+            1,
+            null,
+            null,
+            null,
+            null,
+            1
+          ],
+          "special": [
+            "nan",
+            "na",
+            null,
+            "na",
+            "nan",
+            "pos_inf",
+            "neg_inf",
+            null
+          ]
+        },
+        {
+          "name": "k",
+          "type": "integer",
+          "values": [
+            2,
+            1,
+            1,
+            1,
+            2,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "queries": [
+        {
+          "name": "mixed-missing-secondary",
+          "expected": [
+            5,
+            2,
+            7,
+            6,
+            1,
+            3,
+            0,
+            4
+          ],
+          "sort": [
+            {
+              "col": 0,
+              "desc": true
+            },
+            {
+              "col": 1,
+              "desc": false
+            }
+          ]
+        },
+        {
+          "name": "ascending-missing-secondary",
+          "expected": [
+            6,
+            2,
+            7,
+            5,
+            1,
+            3,
+            0,
+            4
+          ],
+          "sort": [
+            {
+              "col": 0,
+              "desc": false
+            },
+            {
+              "col": 1,
+              "desc": false
+            }
+          ]
+        },
+        {
+          "name": "missing",
+          "expected": [
+            0,
+            1,
+            3,
+            4
+          ],
+          "filter": {
+            "op": "is_na",
+            "col": 0
+          }
+        },
+        {
+          "name": "positive-infinity",
+          "expected": [
+            5
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": {
+              "special": "pos_inf"
+            }
+          }
+        },
+        {
+          "name": "negative-infinity",
+          "expected": [
+            6
+          ],
+          "filter": {
+            "op": "lt",
+            "col": 0,
+            "value": 0
+          }
+        },
+        {
+          "name": "inclusive-infinity-bounds",
+          "expected": [
+            2,
+            5,
+            6,
+            7
+          ],
+          "filter": {
+            "op": "between",
+            "col": 0,
+            "lower": {
+              "special": "neg_inf"
+            },
+            "upper": {
+              "special": "pos_inf"
+            }
+          }
+        },
+        {
+          "name": "not-equal",
+          "expected": [
+            5,
+            6
+          ],
+          "filter": {
+            "op": "ne",
+            "col": 0,
+            "value": 1
+          }
+        },
+        {
+          "name": "not-includes-missing",
+          "expected": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            7
+          ],
+          "filter": {
+            "op": "not",
+            "arg": {
+              "op": "lt",
+              "col": 0,
+              "value": 0
+            }
+          }
+        },
+        {
+          "name": "and-or",
+          "expected": [
+            0,
+            1,
+            3,
+            4
+          ],
+          "filter": {
+            "op": "and",
+            "args": [
+              {
+                "op": "or",
+                "args": [
+                  {
+                    "op": "is_na",
+                    "col": 0
+                  },
+                  {
+                    "op": "eq",
+                    "col": 0,
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "op": "not",
+                "arg": {
+                  "op": "eq",
+                  "col": 0,
+                  "value": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "empty-and",
+          "expected": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "filter": {
+            "op": "and",
+            "args": []
+          }
+        },
+        {
+          "name": "empty-or",
+          "expected": [],
+          "filter": {
+            "op": "or",
+            "args": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "tiny-exact",
+      "columns": [
+        {
+          "name": "n",
+          "type": "number",
+          "values": [
+            1.54e-100,
+            2.54e-100,
+            0,
+            -6.65e-13,
+            1.54e-05,
+            3.54e-05
+          ]
+        }
+      ],
+      "queries": [
+        {
+          "name": "tiny-equality",
+          "expected": [
+            0
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": 1.54e-100
+          }
+        },
+        {
+          "name": "zero-equality",
+          "expected": [
+            2
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": 0
+          }
+        },
+        {
+          "name": "inclusive-tiny",
+          "expected": [
+            0,
+            1,
+            2
+          ],
+          "filter": {
+            "op": "between",
+            "col": 0,
+            "lower": 0,
+            "upper": 2.54e-100
+          }
+        },
+        {
+          "name": "negative",
+          "expected": [
+            3
+          ],
+          "filter": {
+            "op": "lt",
+            "col": 0,
+            "value": 0
+          }
+        },
+        {
+          "name": "descending",
+          "expected": [
+            5,
+            4,
+            1,
+            0,
+            2,
+            3
+          ],
+          "sort": [
+            {
+              "col": 0,
+              "desc": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "utf8-byte-order",
+      "columns": [
+        {
+          "name": "s",
+          "type": "string",
+          "values": [
+            "😀",
+            "",
+            "é",
+            "a",
+            null,
+            "a"
+          ]
+        }
+      ],
+      "queries": [
+        {
+          "name": "ascending",
+          "expected": [
+            3,
+            5,
+            2,
+            1,
+            0,
+            4
+          ],
+          "sort": [
+            {
+              "col": 0,
+              "desc": false
+            }
+          ]
+        },
+        {
+          "name": "descending",
+          "expected": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            4
+          ],
+          "sort": [
+            {
+              "col": 0,
+              "desc": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ascii-literal-text",
+      "columns": [
+        {
+          "name": "s",
+          "type": "string",
+          "values": [
+            "Alpha[Z]",
+            "ALPHA[z]",
+            "ÄLPHA[z]",
+            "älpha[z]",
+            "中文😀",
+            null,
+            "",
+            "a.b*"
+          ]
+        }
+      ],
+      "queries": [
+        {
+          "name": "contains-literal-brackets",
+          "expected": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "filter": {
+            "op": "contains",
+            "col": 0,
+            "value": "[z]"
+          }
+        },
+        {
+          "name": "unicode-uppercase-unchanged",
+          "expected": [
+            2
+          ],
+          "filter": {
+            "op": "text_equals",
+            "col": 0,
+            "value": "Älpha[z]"
+          }
+        },
+        {
+          "name": "unicode-lowercase-unchanged",
+          "expected": [
+            3
+          ],
+          "filter": {
+            "op": "text_equals",
+            "col": 0,
+            "value": "älpha[z]"
+          }
+        },
+        {
+          "name": "starts",
+          "expected": [
+            0,
+            1,
+            7
+          ],
+          "filter": {
+            "op": "starts_with",
+            "col": 0,
+            "value": "a"
+          }
+        },
+        {
+          "name": "ends",
+          "expected": [
+            4
+          ],
+          "filter": {
+            "op": "ends_with",
+            "col": 0,
+            "value": "😀"
+          }
+        },
+        {
+          "name": "literal-dot",
+          "expected": [
+            7
+          ],
+          "filter": {
+            "op": "contains",
+            "col": 0,
+            "value": "."
+          }
+        },
+        {
+          "name": "empty-needle",
+          "expected": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            6,
+            7
+          ],
+          "filter": {
+            "op": "contains",
+            "col": 0,
+            "value": ""
+          }
+        },
+        {
+          "name": "empty-equals",
+          "expected": [
+            6
+          ],
+          "filter": {
+            "op": "text_equals",
+            "col": 0,
+            "value": ""
+          }
+        },
+        {
+          "name": "not-missing-true",
+          "expected": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "filter": {
+            "op": "not",
+            "arg": {
+              "op": "contains",
+              "col": 0,
+              "value": "."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "boolean-factor",
+      "columns": [
+        {
+          "name": "b",
+          "type": "boolean",
+          "values": [
+            true,
+            false,
+            null,
+            true
+          ]
+        },
+        {
+          "name": "f",
+          "type": "categorical",
+          "values": [
+            "high",
+            "low",
+            "middle",
+            null
+          ],
+          "levels": [
+            "low",
+            "middle",
+            "high"
+          ],
+          "ordered": true
+        }
+      ],
+      "queries": [
+        {
+          "name": "true",
+          "expected": [
+            0,
+            3
+          ],
+          "filter": {
+            "op": "is_true",
+            "col": 0
+          }
+        },
+        {
+          "name": "false",
+          "expected": [
+            1
+          ],
+          "filter": {
+            "op": "is_false",
+            "col": 0
+          }
+        },
+        {
+          "name": "factor-in",
+          "expected": [
+            0,
+            2
+          ],
+          "filter": {
+            "op": "in",
+            "col": 1,
+            "values": [
+              "middle",
+              "high",
+              "high"
+            ]
+          }
+        },
+        {
+          "name": "factor-empty",
+          "expected": [],
+          "filter": {
+            "op": "in",
+            "col": 1,
+            "values": []
+          }
+        },
+        {
+          "name": "factor-level-order",
+          "expected": [
+            1,
+            2,
+            0,
+            3
+          ],
+          "sort": [
+            {
+              "col": 1,
+              "desc": false
+            }
+          ]
+        },
+        {
+          "name": "mixed",
+          "expected": [
+            0,
+            3,
+            1,
+            2
+          ],
+          "sort": [
+            {
+              "col": 0,
+              "desc": true
+            },
+            {
+              "col": 1,
+              "desc": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "date-datetime",
+      "columns": [
+        {
+          "name": "date",
+          "type": "date",
+          "values": [
+            "2020-01-02",
+            null,
+            "2020-01-01",
+            "2020-01-02"
+          ]
+        },
+        {
+          "name": "time",
+          "type": "datetime",
+          "values": [
+            "2020-01-01T00:00:00",
+            "2020-01-01T00:00:00.5",
+            null,
+            "2019-12-31T23:59:59"
+          ],
+          "tz": "Australia/Sydney"
+        }
+      ],
+      "queries": [
+        {
+          "name": "date-equality",
+          "expected": [
+            0,
+            3
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": "2020-01-02"
+          }
+        },
+        {
+          "name": "date-less-equal",
+          "expected": [
+            2
+          ],
+          "filter": {
+            "op": "le",
+            "col": 0,
+            "value": "2020-01-01"
+          }
+        },
+        {
+          "name": "date-between",
+          "expected": [
+            0,
+            2,
+            3
+          ],
+          "filter": {
+            "op": "between",
+            "col": 0,
+            "lower": "2020-01-01",
+            "upper": "2020-01-02"
+          }
+        },
+        {
+          "name": "date-sort",
+          "expected": [
+            2,
+            0,
+            3,
+            1
+          ],
+          "sort": [
+            {
+              "col": 0,
+              "desc": false
+            }
+          ]
+        },
+        {
+          "name": "time-offset",
+          "expected": [
+            0
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 1,
+            "value": "2019-12-31T13:00:00Z"
+          }
+        },
+        {
+          "name": "time-naive-fraction",
+          "expected": [
+            1
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 1,
+            "value": "2020-01-01T00:00:00.5"
+          }
+        },
+        {
+          "name": "time-between-offset",
+          "expected": [
+            0,
+            1
+          ],
+          "filter": {
+            "op": "between",
+            "col": 1,
+            "lower": "2019-12-31T13:00:00Z",
+            "upper": "2019-12-31T13:00:00.5Z"
+          }
+        },
+        {
+          "name": "time-sort",
+          "expected": [
+            3,
+            0,
+            1,
+            2
+          ],
+          "sort": [
+            {
+              "col": 1,
+              "desc": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "integer64",
+      "columns": [
+        {
+          "name": "i",
+          "type": "int64",
+          "values": [
+            "9223372036854775807",
+            "9007199254740993",
+            "9007199254740994",
+            "-9223372036854775807",
+            "0",
+            "1",
+            null,
+            "1"
+          ]
+        }
+      ],
+      "queries": [
+        {
+          "name": "ascending",
+          "expected": [
+            3,
+            4,
+            5,
+            7,
+            1,
+            2,
+            0,
+            6
+          ],
+          "sort": [
+            {
+              "col": 0,
+              "desc": false
+            }
+          ]
+        },
+        {
+          "name": "descending",
+          "expected": [
+            0,
+            2,
+            1,
+            5,
+            7,
+            4,
+            3,
+            6
+          ],
+          "sort": [
+            {
+              "col": 0,
+              "desc": true
+            }
+          ]
+        },
+        {
+          "name": "exact-equality",
+          "expected": [
+            1
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": "9007199254740993"
+          }
+        },
+        {
+          "name": "inclusive",
+          "expected": [
+            1,
+            4,
+            5,
+            7
+          ],
+          "filter": {
+            "op": "between",
+            "col": 0,
+            "lower": "0",
+            "upper": "9007199254740993"
+          }
+        },
+        {
+          "name": "missing",
+          "expected": [
+            6
+          ],
+          "filter": {
+            "op": "is_na",
+            "col": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "example-other",
+      "columns": [
+        {
+          "name": "record",
+          "type": "other",
+          "values": [
+            2,
+            1,
+            null,
+            1
+          ]
+        }
+      ],
+      "queries": [
+        {
+          "name": "stable-sort",
+          "expected": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "sort": [
+            {
+              "col": 0,
+              "desc": false
+            }
+          ]
+        },
+        {
+          "name": "missing",
+          "expected": [
+            2
+          ],
+          "filter": {
+            "op": "is_na",
+            "col": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "filterable-types",
+      "columns": [
+        {
+          "name": "lgl",
+          "type": "boolean",
+          "values": [
+            true,
+            false,
+            null,
+            true
+          ]
+        },
+        {
+          "name": "int",
+          "type": "integer",
+          "values": [
+            3,
+            1,
+            null,
+            2
+          ]
+        },
+        {
+          "name": "dbl",
+          "type": "number",
+          "values": [
+            1.5,
+            2.5,
+            null,
+            0.5
+          ]
+        },
+        {
+          "name": "chr",
+          "type": "string",
+          "values": [
+            "Apple",
+            "banana",
+            null,
+            "apple"
+          ]
+        },
+        {
+          "name": "fct",
+          "type": "categorical",
+          "values": [
+            "low",
+            "high",
+            null,
+            "low"
+          ],
+          "levels": [
+            "low",
+            "high"
+          ],
+          "ordered": false
+        },
+        {
+          "name": "ord",
+          "type": "categorical",
+          "values": [
+            "high",
+            "low",
+            "mid",
+            null
+          ],
+          "levels": [
+            "low",
+            "mid",
+            "high"
+          ],
+          "ordered": true
+        },
+        {
+          "name": "date",
+          "type": "date",
+          "values": [
+            "2020-01-02",
+            null,
+            "2020-01-01",
+            "2020-01-02"
+          ]
+        },
+        {
+          "name": "time",
+          "type": "datetime",
+          "values": [
+            "2020-01-01T00:00:00",
+            null,
+            "2020-01-01T00:00:01",
+            "2019-12-31T23:59:59"
+          ],
+          "tz": "UTC"
+        },
+        {
+          "name": "i64",
+          "type": "int64",
+          "values": [
+            "9007199254740993",
+            "9007199254740994",
+            null,
+            "1"
+          ]
+        },
+        {
+          "name": "s3",
+          "type": "other",
+          "values": [
+            2,
+            1,
+            null,
+            1
+          ],
+          "r": "query_record"
+        },
+        {
+          "name": "s4",
+          "type": "other",
+          "values": [
+            2,
+            1,
+            null,
+            1
+          ],
+          "r": "s4_record"
+        },
+        {
+          "name": "dur",
+          "type": "duration",
+          "units": "secs",
+          "values": [
+            60,
+            30,
+            null,
+            30
+          ],
+          "r": "difftime"
+        },
+        {
+          "name": "asis_int",
+          "type": "integer",
+          "values": [
+            3,
+            1,
+            null,
+            2
+          ],
+          "asis": true
+        },
+        {
+          "name": "asis_chr",
+          "type": "string",
+          "values": [
+            "Apple",
+            "banana",
+            null,
+            "apple"
+          ],
+          "asis": true
+        },
+        {
+          "name": "asis_lgl",
+          "type": "boolean",
+          "values": [
+            true,
+            false,
+            null,
+            true
+          ],
+          "asis": true
+        },
+        {
+          "name": "asis_dbl",
+          "type": "number",
+          "values": [
+            1.5,
+            2.5,
+            null,
+            0.5
+          ],
+          "asis": true
+        }
+      ],
+      "queries": [
+        {
+          "name": "lgl-is-true",
+          "expected": [
+            0,
+            3
+          ],
+          "filter": {
+            "op": "is_true",
+            "col": 0
+          }
+        },
+        {
+          "name": "lgl-text",
+          "error": "unsupported",
+          "filter": {
+            "op": "contains",
+            "col": 0,
+            "value": "t"
+          }
+        },
+        {
+          "name": "lgl-compare",
+          "error": "unsupported",
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": 1
+          }
+        },
+        {
+          "name": "int-gt",
+          "expected": [
+            0,
+            3
+          ],
+          "filter": {
+            "op": "gt",
+            "col": 1,
+            "value": 1
+          }
+        },
+        {
+          "name": "int-text",
+          "error": "unsupported",
+          "filter": {
+            "op": "contains",
+            "col": 1,
+            "value": "1"
+          }
+        },
+        {
+          "name": "int-in",
+          "error": "unsupported",
+          "filter": {
+            "op": "in",
+            "col": 1,
+            "values": [
+              "1"
+            ]
+          }
+        },
+        {
+          "name": "dbl-between",
+          "expected": [
+            0
+          ],
+          "filter": {
+            "op": "between",
+            "col": 2,
+            "lower": 1,
+            "upper": 2
+          }
+        },
+        {
+          "name": "dbl-text",
+          "error": "unsupported",
+          "filter": {
+            "op": "contains",
+            "col": 2,
+            "value": "1"
+          }
+        },
+        {
+          "name": "chr-contains",
+          "expected": [
+            0,
+            3
+          ],
+          "filter": {
+            "op": "contains",
+            "col": 3,
+            "value": "APPLE"
+          }
+        },
+        {
+          "name": "chr-compare",
+          "error": "unsupported",
+          "filter": {
+            "op": "gt",
+            "col": 3,
+            "value": "a"
+          }
+        },
+        {
+          "name": "fct-in",
+          "expected": [
+            0,
+            3
+          ],
+          "filter": {
+            "op": "in",
+            "col": 4,
+            "values": [
+              "low"
+            ]
+          }
+        },
+        {
+          "name": "fct-text",
+          "expected": [
+            1
+          ],
+          "filter": {
+            "op": "text_equals",
+            "col": 4,
+            "value": "high"
+          }
+        },
+        {
+          "name": "fct-compare",
+          "error": "unsupported",
+          "filter": {
+            "op": "lt",
+            "col": 4,
+            "value": "low"
+          }
+        },
+        {
+          "name": "ord-in",
+          "expected": [
+            1,
+            2
+          ],
+          "filter": {
+            "op": "in",
+            "col": 5,
+            "values": [
+              "low",
+              "mid"
+            ]
+          }
+        },
+        {
+          "name": "ord-text",
+          "expected": [
+            0,
+            2
+          ],
+          "filter": {
+            "op": "contains",
+            "col": 5,
+            "value": "i"
+          }
+        },
+        {
+          "name": "ord-compare",
+          "error": "unsupported",
+          "filter": {
+            "op": "gt",
+            "col": 5,
+            "value": "low"
+          }
+        },
+        {
+          "name": "date-gt",
+          "expected": [
+            0,
+            3
+          ],
+          "filter": {
+            "op": "gt",
+            "col": 6,
+            "value": "2020-01-01"
+          }
+        },
+        {
+          "name": "date-text",
+          "error": "unsupported",
+          "filter": {
+            "op": "contains",
+            "col": 6,
+            "value": "2020"
+          }
+        },
+        {
+          "name": "time-ge",
+          "expected": [
+            0,
+            2
+          ],
+          "filter": {
+            "op": "ge",
+            "col": 7,
+            "value": "2020-01-01T00:00:00Z"
+          }
+        },
+        {
+          "name": "time-text",
+          "error": "unsupported",
+          "filter": {
+            "op": "contains",
+            "col": 7,
+            "value": "2020"
+          }
+        },
+        {
+          "name": "i64-eq",
+          "expected": [
+            0
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 8,
+            "value": "9007199254740993"
+          }
+        },
+        {
+          "name": "i64-gt",
+          "error": "unsupported",
+          "filter": {
+            "op": "gt",
+            "col": 8,
+            "value": "1"
+          }
+        },
+        {
+          "name": "s3-sort",
+          "expected": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "sort": [
+            {
+              "col": 9,
+              "desc": false
+            }
+          ]
+        },
+        {
+          "name": "s3-is-na",
+          "expected": [
+            2
+          ],
+          "filter": {
+            "op": "is_na",
+            "col": 9
+          }
+        },
+        {
+          "name": "s3-not-is-na",
+          "expected": [
+            0,
+            1,
+            3
+          ],
+          "filter": {
+            "op": "not",
+            "arg": {
+              "op": "is_na",
+              "col": 9
+            }
+          }
+        },
+        {
+          "name": "s3-text",
+          "error": "unsupported",
+          "filter": {
+            "op": "contains",
+            "col": 9,
+            "value": "1"
+          }
+        },
+        {
+          "name": "s3-text-equals",
+          "error": "unsupported",
+          "filter": {
+            "op": "text_equals",
+            "col": 9,
+            "value": ""
+          }
+        },
+        {
+          "name": "s3-compare",
+          "error": "unsupported",
+          "filter": {
+            "op": "eq",
+            "col": 9,
+            "value": 2
+          }
+        },
+        {
+          "name": "s3-between",
+          "error": "unsupported",
+          "filter": {
+            "op": "between",
+            "col": 9,
+            "lower": 0,
+            "upper": 100
+          }
+        },
+        {
+          "name": "s3-in",
+          "error": "unsupported",
+          "filter": {
+            "op": "in",
+            "col": 9,
+            "values": [
+              "1"
+            ]
+          }
+        },
+        {
+          "name": "s3-not-text",
+          "error": "unsupported",
+          "filter": {
+            "op": "not",
+            "arg": {
+              "op": "contains",
+              "col": 9,
+              "value": "1"
+            }
+          }
+        },
+        {
+          "name": "s4-sort",
+          "expected": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "sort": [
+            {
+              "col": 10,
+              "desc": false
+            }
+          ]
+        },
+        {
+          "name": "s4-is-na",
+          "expected": [
+            2
+          ],
+          "filter": {
+            "op": "is_na",
+            "col": 10
+          }
+        },
+        {
+          "name": "s4-not-is-na",
+          "expected": [
+            0,
+            1,
+            3
+          ],
+          "filter": {
+            "op": "not",
+            "arg": {
+              "op": "is_na",
+              "col": 10
+            }
+          }
+        },
+        {
+          "name": "s4-text",
+          "error": "unsupported",
+          "filter": {
+            "op": "contains",
+            "col": 10,
+            "value": "1"
+          }
+        },
+        {
+          "name": "s4-text-equals",
+          "error": "unsupported",
+          "filter": {
+            "op": "text_equals",
+            "col": 10,
+            "value": ""
+          }
+        },
+        {
+          "name": "s4-compare",
+          "error": "unsupported",
+          "filter": {
+            "op": "eq",
+            "col": 10,
+            "value": 2
+          }
+        },
+        {
+          "name": "s4-between",
+          "error": "unsupported",
+          "filter": {
+            "op": "between",
+            "col": 10,
+            "lower": 0,
+            "upper": 100
+          }
+        },
+        {
+          "name": "s4-in",
+          "error": "unsupported",
+          "filter": {
+            "op": "in",
+            "col": 10,
+            "values": [
+              "1"
+            ]
+          }
+        },
+        {
+          "name": "s4-not-text",
+          "error": "unsupported",
+          "filter": {
+            "op": "not",
+            "arg": {
+              "op": "contains",
+              "col": 10,
+              "value": "1"
+            }
+          }
+        },
+        {
+          "name": "dur-sort",
+          "expected": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "sort": [
+            {
+              "col": 11,
+              "desc": false
+            }
+          ]
+        },
+        {
+          "name": "dur-is-na",
+          "expected": [
+            2
+          ],
+          "filter": {
+            "op": "is_na",
+            "col": 11
+          }
+        },
+        {
+          "name": "dur-not-is-na",
+          "expected": [
+            0,
+            1,
+            3
+          ],
+          "filter": {
+            "op": "not",
+            "arg": {
+              "op": "is_na",
+              "col": 11
+            }
+          }
+        },
+        {
+          "name": "dur-text",
+          "error": "unsupported",
+          "filter": {
+            "op": "contains",
+            "col": 11,
+            "value": "1"
+          }
+        },
+        {
+          "name": "dur-text-equals",
+          "error": "unsupported",
+          "filter": {
+            "op": "text_equals",
+            "col": 11,
+            "value": ""
+          }
+        },
+        {
+          "name": "dur-compare",
+          "expected": [
+            0
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 11,
+            "value": 60
+          }
+        },
+        {
+          "name": "dur-between",
+          "expected": [
+            0,
+            1,
+            3
+          ],
+          "filter": {
+            "op": "between",
+            "col": 11,
+            "lower": 0,
+            "upper": 100
+          }
+        },
+        {
+          "name": "dur-clock",
+          "expected": [
+            0
+          ],
+          "filter": {
+            "op": "ge",
+            "col": 11,
+            "value": "0:00:45"
+          }
+        },
+        {
+          "name": "dur-in",
+          "error": "unsupported",
+          "filter": {
+            "op": "in",
+            "col": 11,
+            "values": [
+              "1"
+            ]
+          }
+        },
+        {
+          "name": "dur-not-text",
+          "error": "unsupported",
+          "filter": {
+            "op": "not",
+            "arg": {
+              "op": "contains",
+              "col": 11,
+              "value": "1"
+            }
+          }
+        },
+        {
+          "name": "asis-int-gt",
+          "expected": [
+            0,
+            3
+          ],
+          "filter": {
+            "op": "gt",
+            "col": 12,
+            "value": 1
+          }
+        },
+        {
+          "name": "asis-int-sort",
+          "expected": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "sort": [
+            {
+              "col": 12,
+              "desc": false
+            }
+          ]
+        },
+        {
+          "name": "asis-chr-contains",
+          "expected": [
+            0,
+            3
+          ],
+          "filter": {
+            "op": "contains",
+            "col": 13,
+            "value": "APPLE"
+          }
+        },
+        {
+          "name": "asis-lgl-is-true",
+          "expected": [
+            0,
+            3
+          ],
+          "filter": {
+            "op": "is_true",
+            "col": 14
+          }
+        },
+        {
+          "name": "asis-dbl-between",
+          "expected": [
+            0
+          ],
+          "filter": {
+            "op": "between",
+            "col": 15,
+            "lower": 1,
+            "upper": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "duration",
+      "columns": [
+        {
+          "name": "mins",
+          "type": "duration",
+          "units": "mins",
+          "values": [
+            90,
+            5,
+            null,
+            -0.5
+          ],
+          "r": "difftime"
+        },
+        {
+          "name": "clock",
+          "type": "duration",
+          "units": "secs",
+          "values": [
+            3661.5,
+            59,
+            null,
+            -30
+          ],
+          "r": "hms"
+        },
+        {
+          "name": "days",
+          "type": "duration",
+          "units": "days",
+          "values": [
+            1,
+            0.5,
+            null,
+            2
+          ],
+          "r": "difftime"
+        },
+        {
+          "name": "weeks",
+          "type": "duration",
+          "units": "weeks",
+          "values": [
+            1,
+            0.5,
+            null,
+            2
+          ],
+          "r": "difftime"
+        },
+        {
+          "name": "hours",
+          "type": "duration",
+          "units": "hours",
+          "values": [
+            1.5,
+            null,
+            null,
+            null
+          ],
+          "r": "difftime",
+          "special": [
+            null,
+            "nan",
+            "pos_inf",
+            "neg_inf"
+          ]
+        }
+      ],
+      "queries": [
+        {
+          "name": "mins-eq-number",
+          "expected": [
+            1
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": 5
+          }
+        },
+        {
+          "name": "mins-eq-clock",
+          "expected": [
+            1
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": "0:05:00"
+          }
+        },
+        {
+          "name": "mins-ge-clock",
+          "expected": [
+            0
+          ],
+          "filter": {
+            "op": "ge",
+            "col": 0,
+            "value": "1:30:00"
+          }
+        },
+        {
+          "name": "mins-lt-zero",
+          "expected": [
+            3
+          ],
+          "filter": {
+            "op": "lt",
+            "col": 0,
+            "value": 0
+          }
+        },
+        {
+          "name": "mins-eq-negative-clock",
+          "expected": [
+            3
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": "-0:00:30"
+          }
+        },
+        {
+          "name": "mins-ne",
+          "expected": [
+            0,
+            3
+          ],
+          "filter": {
+            "op": "ne",
+            "col": 0,
+            "value": 5
+          }
+        },
+        {
+          "name": "mins-gt-fraction",
+          "expected": [
+            0,
+            1
+          ],
+          "filter": {
+            "op": "gt",
+            "col": 0,
+            "value": "0:00:00.5"
+          }
+        },
+        {
+          "name": "mins-between-mixed",
+          "expected": [
+            1,
+            3
+          ],
+          "filter": {
+            "op": "between",
+            "col": 0,
+            "lower": "-0:01:00",
+            "upper": 10
+          }
+        },
+        {
+          "name": "mins-is-na",
+          "expected": [
+            2
+          ],
+          "filter": {
+            "op": "is_na",
+            "col": 0
+          }
+        },
+        {
+          "name": "mins-sort",
+          "expected": [
+            3,
+            1,
+            0,
+            2
+          ],
+          "sort": [
+            {
+              "col": 0,
+              "desc": false
+            }
+          ]
+        },
+        {
+          "name": "mins-reversed-between",
+          "error": "invalid_request",
+          "filter": {
+            "op": "between",
+            "col": 0,
+            "lower": "1:00:00",
+            "upper": "0:30:00"
+          }
+        },
+        {
+          "name": "mins-invalid-short-minutes",
+          "error": "invalid_request",
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": "1:5:00"
+          }
+        },
+        {
+          "name": "mins-invalid-minutes-range",
+          "error": "invalid_request",
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": "1:60:00"
+          }
+        },
+        {
+          "name": "mins-invalid-seconds-range",
+          "error": "invalid_request",
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": "1:00:60"
+          }
+        },
+        {
+          "name": "mins-invalid-no-seconds",
+          "error": "invalid_request",
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": "1:00"
+          }
+        },
+        {
+          "name": "mins-invalid-word",
+          "error": "invalid_request",
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": "abc"
+          }
+        },
+        {
+          "name": "mins-invalid-iso-date",
+          "error": "invalid_request",
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": "2020-01-01"
+          }
+        },
+        {
+          "name": "mins-invalid-empty",
+          "error": "invalid_request",
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": ""
+          }
+        },
+        {
+          "name": "mins-invalid-plus-sign",
+          "error": "invalid_request",
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": "+1:00:00"
+          }
+        },
+        {
+          "name": "mins-invalid-padded",
+          "error": "invalid_request",
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": " 1:00:00"
+          }
+        },
+        {
+          "name": "mins-invalid-boolean",
+          "error": "invalid_request",
+          "filter": {
+            "op": "eq",
+            "col": 0,
+            "value": true
+          }
+        },
+        {
+          "name": "mins-text",
+          "error": "unsupported",
+          "filter": {
+            "op": "contains",
+            "col": 0,
+            "value": "1"
+          }
+        },
+        {
+          "name": "mins-in",
+          "error": "unsupported",
+          "filter": {
+            "op": "in",
+            "col": 0,
+            "values": [
+              "1"
+            ]
+          }
+        },
+        {
+          "name": "mins-is-true",
+          "error": "unsupported",
+          "filter": {
+            "op": "is_true",
+            "col": 0
+          }
+        },
+        {
+          "name": "clock-ge-fraction",
+          "expected": [
+            0
+          ],
+          "filter": {
+            "op": "ge",
+            "col": 1,
+            "value": "1:01:01.5"
+          }
+        },
+        {
+          "name": "clock-eq-negative",
+          "expected": [
+            3
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 1,
+            "value": -30
+          }
+        },
+        {
+          "name": "clock-lt",
+          "expected": [
+            1,
+            3
+          ],
+          "filter": {
+            "op": "lt",
+            "col": 1,
+            "value": "0:01:00"
+          }
+        },
+        {
+          "name": "clock-eq-whole-fraction",
+          "expected": [
+            1
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 1,
+            "value": "0:00:59.0"
+          }
+        },
+        {
+          "name": "clock-between",
+          "expected": [
+            0,
+            1
+          ],
+          "filter": {
+            "op": "between",
+            "col": 1,
+            "lower": 59,
+            "upper": 3661.5
+          }
+        },
+        {
+          "name": "clock-sort-desc",
+          "expected": [
+            0,
+            1,
+            3,
+            2
+          ],
+          "sort": [
+            {
+              "col": 1,
+              "desc": true
+            }
+          ]
+        },
+        {
+          "name": "days-eq-clock",
+          "expected": [
+            0
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 2,
+            "value": "24:00:00"
+          }
+        },
+        {
+          "name": "days-eq-half",
+          "expected": [
+            1
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 2,
+            "value": "12:00:00"
+          }
+        },
+        {
+          "name": "days-gt",
+          "expected": [
+            3
+          ],
+          "filter": {
+            "op": "gt",
+            "col": 2,
+            "value": 1
+          }
+        },
+        {
+          "name": "weeks-eq-clock",
+          "expected": [
+            0
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 3,
+            "value": "168:00:00"
+          }
+        },
+        {
+          "name": "weeks-eq-half",
+          "expected": [
+            1
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 3,
+            "value": "84:00:00"
+          }
+        },
+        {
+          "name": "weeks-eq-number",
+          "expected": [
+            1
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 3,
+            "value": 0.5
+          }
+        },
+        {
+          "name": "hours-gt",
+          "expected": [
+            0,
+            2
+          ],
+          "filter": {
+            "op": "gt",
+            "col": 4,
+            "value": "1:00:00"
+          }
+        },
+        {
+          "name": "hours-lt",
+          "expected": [
+            3
+          ],
+          "filter": {
+            "op": "lt",
+            "col": 4,
+            "value": 0
+          }
+        },
+        {
+          "name": "hours-eq-clock",
+          "expected": [
+            0
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 4,
+            "value": "1:30:00"
+          }
+        },
+        {
+          "name": "hours-eq-infinity",
+          "expected": [
+            2
+          ],
+          "filter": {
+            "op": "eq",
+            "col": 4,
+            "value": {
+              "special": "pos_inf"
+            }
+          }
+        },
+        {
+          "name": "hours-is-na",
+          "expected": [
+            1
+          ],
+          "filter": {
+            "op": "is_na",
+            "col": 4
+          }
+        }
+      ]
+    }
+  ]
+}
