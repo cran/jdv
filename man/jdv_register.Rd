@@ -13,9 +13,10 @@ jdv_register(
 )
 }
 \arguments{
-\item{x}{A data frame or matrix for grid views; an Arrow Table or
-RecordBatchReader, nanoarrow array stream, or Polars DataFrame for a
-sequential grid; or an R object to explore in a tree view.}
+\item{x}{A data frame or matrix for grid views; an Arrow Table, RecordBatch,
+RecordBatchReader, Dataset, or dplyr query, nanoarrow array stream, or
+Polars DataFrame, Series, or LazyFrame for a sequential grid; or an R
+object to explore in a tree view.}
 
 \item{title}{Optional title. Reusing a non-NULL title replaces its table
 generation; NULL titles always create independent tables.}
@@ -50,9 +51,11 @@ call fails.
 Register an object for a transport-independent viewer
 }
 \details{
-Sequential sources are exported through the optional nanoarrow package and
-moved into the viewer without fetching a record batch. Their total row count
-is unknown. They support forward-only pages, not Snapshot/Paged modes, random
+Sequential sources are exported as Arrow C streams and moved into the viewer
+without fetching a record batch. Arrow objects and Polars DataFrames and
+Series are exported by the arrow and polars packages themselves; nanoarrow
+array streams use the optional nanoarrow package. Their total row count is
+unknown. They support forward-only pages, not Snapshot/Paged modes, random
 access, sorting, or filtering. The mode and collation arguments apply to
 ordinary R tables. Closing or replacing a view releases its stream and any
 retained batch. A string call to \code{\link[=jdv_rpc]{jdv_rpc()}} cannot consume a sequential

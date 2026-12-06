@@ -20,10 +20,14 @@ jdv_source <- function(x, ...) {
 }
 
 #' @exportS3Method jdv_source data.frame
-jdv_source.data.frame <- function(x, ...) .jdv_grid_source(x)
+jdv_source.data.frame <- function(x, ...) {
+  .jdv_grid_source(x)
+}
 
 #' @exportS3Method jdv_source matrix
-jdv_source.matrix <- function(x, ...) .jdv_grid_source(x)
+jdv_source.matrix <- function(x, ...) {
+  .jdv_grid_source(x)
+}
 
 .jdv_stream_source <- function(x) {
   structure(
@@ -33,16 +37,49 @@ jdv_source.matrix <- function(x, ...) .jdv_grid_source(x)
 }
 
 #' @exportS3Method jdv_source Table
-jdv_source.Table <- function(x, ...) .jdv_stream_source(x)
+jdv_source.Table <- function(x, ...) {
+  .jdv_stream_source(x)
+}
+
+#' @exportS3Method jdv_source RecordBatch
+jdv_source.RecordBatch <- function(x, ...) {
+  .jdv_stream_source(x)
+}
 
 #' @exportS3Method jdv_source RecordBatchReader
-jdv_source.RecordBatchReader <- function(x, ...) .jdv_stream_source(x)
+jdv_source.RecordBatchReader <- function(x, ...) {
+  .jdv_stream_source(x)
+}
 
 #' @exportS3Method jdv_source nanoarrow_array_stream
-jdv_source.nanoarrow_array_stream <- function(x, ...) .jdv_stream_source(x)
+jdv_source.nanoarrow_array_stream <- function(x, ...) {
+  .jdv_stream_source(x)
+}
 
 #' @exportS3Method jdv_source polars_data_frame
-jdv_source.polars_data_frame <- function(x, ...) .jdv_stream_source(x)
+jdv_source.polars_data_frame <- function(x, ...) {
+  .jdv_stream_source(x)
+}
+
+#' @exportS3Method jdv_source Dataset
+jdv_source.Dataset <- function(x, ...) {
+  .jdv_stream_source(x)
+}
+
+#' @exportS3Method jdv_source arrow_dplyr_query
+jdv_source.arrow_dplyr_query <- function(x, ...) {
+  .jdv_stream_source(x)
+}
+
+#' @exportS3Method jdv_source polars_lazy_frame
+jdv_source.polars_lazy_frame <- function(x, ...) {
+  .jdv_stream_source(x)
+}
+
+#' @exportS3Method jdv_source polars_series
+jdv_source.polars_series <- function(x, ...) {
+  .jdv_stream_source(x)
+}
 
 #' @exportS3Method jdv_source default
 jdv_source.default <- function(x, ...) {

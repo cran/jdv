@@ -118,7 +118,9 @@ jdv_condition <- function(code, message, details = NULL, extra = character()) {
   )
 }
 
-jdv_abort <- function(code, message) stop(jdv_condition(code, message))
+jdv_abort <- function(code, message) {
+  stop(jdv_condition(code, message))
+}
 
 # match.arg() for a public argument or option, failing with invalid_argument.
 .jdv_match_arg <- function(arg, choices, name) {
@@ -335,7 +337,9 @@ jdv_json_object <- function(x = list()) {
   structure(x, class = "jdv_json_object")
 }
 
-.jdv_json_values <- function(x) structure(unname(x), class = "jdv_json_array")
+.jdv_json_values <- function(x) {
+  structure(unname(x), class = "jdv_json_array")
+}
 
 .jdv_option_limit <- function(
   name,
@@ -519,7 +523,9 @@ jdv_json_object <- function(x = list()) {
   schema
 }
 
-.jdv_schema <- function(schemas) lapply(schemas, .jdv_schema_fields)
+.jdv_schema <- function(schemas) {
+  lapply(schemas, .jdv_schema_fields)
+}
 
 .jdv_json_channel_errors <- function(errors) {
   if (is.null(errors)) {
@@ -893,9 +899,10 @@ jdv_json_object <- function(x = list()) {
 
 #' Register an object for a transport-independent viewer
 #'
-#' @param x A data frame or matrix for grid views; an Arrow Table or
-#'   RecordBatchReader, nanoarrow array stream, or Polars DataFrame for a
-#'   sequential grid; or an R object to explore in a tree view.
+#' @param x A data frame or matrix for grid views; an Arrow Table, RecordBatch,
+#'   RecordBatchReader, Dataset, or dplyr query, nanoarrow array stream, or
+#'   Polars DataFrame, Series, or LazyFrame for a sequential grid; or an R
+#'   object to explore in a tree view.
 #' @param title Optional title. Reusing a non-NULL title replaces its table
 #'   generation; NULL titles always create independent tables.
 #' @param mode Grid view mode: `"auto"`, `"snapshot"`, or `"paged"`.
@@ -914,9 +921,11 @@ jdv_json_object <- function(x = list()) {
 #'   detected. [jdv_binding()] finds such a binding from a variable name without
 #'   evaluating it.
 #' @details
-#' Sequential sources are exported through the optional nanoarrow package and
-#' moved into the viewer without fetching a record batch. Their total row count
-#' is unknown. They support forward-only pages, not Snapshot/Paged modes, random
+#' Sequential sources are exported as Arrow C streams and moved into the viewer
+#' without fetching a record batch. Arrow objects and Polars DataFrames and
+#' Series are exported by the arrow and polars packages themselves; nanoarrow
+#' array streams use the optional nanoarrow package. Their total row count is
+#' unknown. They support forward-only pages, not Snapshot/Paged modes, random
 #' access, sorting, or filtering. The mode and collation arguments apply to
 #' ordinary R tables. Closing or replacing a view releases its stream and any
 #' retained batch. A string call to [jdv_rpc()] cannot consume a sequential
@@ -1847,7 +1856,9 @@ jdv_register <- function(
   page
 }
 
-`%||%` <- function(x, y) if (is.null(x)) y else x
+`%||%` <- function(x, y) {
+  if (is.null(x)) y else x
+}
 
 #' Process a viewer request or poll the local transport
 #'
